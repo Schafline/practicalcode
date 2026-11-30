@@ -33,4 +33,8 @@ export default defineConfig({
 			},
 		},
 	],
+	redirects: {
+		'/building-a-storefront-in-aspnet-core':
+		'/how-to-build-an-online-store-with-aspnet-core'
+	}
 });
