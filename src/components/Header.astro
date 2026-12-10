@@ -66,6 +66,20 @@ import HeaderLink from './HeaderLink.astro';
 	}
 
 	@media (max-width: 720px) {
+    nav {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .internal-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    h2 {
+        text-align: center;
+    }
 		.social-links {
 			display: none;
 		}

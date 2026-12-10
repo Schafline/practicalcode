@@ -443,4 +443,4 @@ Starting with a design mockup helped define the target user experience, whilst i
 
 More importantly, the storefront is now in a position to support a much larger catalogue. As the number of products grows, however, a new problem emerges: helping customers find what they're looking for.
 
-In the next article, we'll introduce search, filtering and pagination, allowing customers to navigate an increasingly realistic product catalogue with ease.
+In the [next article](/blog/adding-search-and-sorting-to-an-aspnet-core-storefront), we'll introduce searching and sorting, allowing customers to navigate an increasingly realistic product catalogue with ease.
