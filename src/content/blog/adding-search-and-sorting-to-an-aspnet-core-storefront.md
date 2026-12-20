@@ -325,6 +325,6 @@ Behind the scenes, the introduction of a dedicated catalogue service has also es
 
 Although relatively modest in scope, these changes significantly improve the usability of the catalogue and bring the Storefront application closer to a production ready e-commerce experience.
 
-The service layer and query pipeline introduced in this article were intentionally designed with future expansion in mind. In the next article, we'll build on this foundation by introducing product filtering, allowing customers to narrow catalogue results by attributes such as audience, condition and size.
+The service layer and query pipeline introduced in this article were intentionally designed with future expansion in mind. In the [next article](/blog/adding-product-filtering-to-aspnet-core-storefront),  we'll build on this foundation by introducing product filtering, allowing customers to narrow catalogue results by category, department, condition and colour.
 
 
