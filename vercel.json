@@ -4,6 +4,11 @@
       "source": "/series/building-a-storefront-in-aspnet-core",
       "destination": "/series/how-to-build-an-online-store-with-aspnet-core",
       "permanent": true
+    },
+    {
+      "source": "/blog/paypal-order-processing-aspnet-core",
+      "destination": "/blog/adding-pay-with-paypal-button-to-aspnet-core-shopping-basket",
+      "permanent": true
     }
   ]
 }

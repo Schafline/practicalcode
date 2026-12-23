@@ -1,6 +1,6 @@
 ---
-title: "Accepting PayPal Payments in ASP.NET Core Using the Sandbox Environment"
-description: "Learn how to integrate PayPal Checkout into an ASP.NET Core Razor Pages application using the PayPal Sandbox environment for safe testing."
+title: "Testing Payments with a PayPal Sandbox Account in ASP.NET Core"
+description: "Learn how to configure a PayPal sandbox account, store your Client ID using .NET User Secrets and test checkout payments in ASP.NET Core Razor Pages."
 pubDate: "Nov 05 2026"
 heroImage: "../../assets/paypal-sandbox-aspnet-core.png"
 ---
@@ -11,7 +11,7 @@ This article assumes that you already have a PayPal account. If you don't, creat
 
 We'll also be working with a PayPal Sandbox app, which provides a safe environment for testing payments without using real money. PayPal also provides sandbox testing accounts that can be used to simulate both the merchant and customer sides of a transaction.
 
-In this article, I'll show how I integrated the PayPal Sandbox into an ASP.NET Core Razor Pages application. Along the way, we'll look at creating a sandbox app, securely storing your PayPal Client ID using .NET user secrets and testing the checkout flow without spending any real money.
+This article covers configuring PayPal's sandbox environment for an ASP.NET Core Razor Pages application, including creating a sandbox application, storing the Client ID using .NET User Secrets and testing checkout transactions without processing real payments.
 
 ---
 
@@ -112,7 +112,7 @@ Replace `<your-client-id>` with the Client ID generated when you created your sa
 
 This stores the value outside of source control while still making it available through ASP.NET Core's configuration system.
 
-In the next section, we'll load this value into our basket page and use it to initialise the PayPal SDK.
+In the next section, the Client ID is retrieved through ASP.NET Core's configuration system and made available to the shopping basket page.
 
 ## 4 Loading the Client ID into ASP.NET Core
 
@@ -154,148 +154,15 @@ In production applications, consider validating that a Client ID has been suppli
 
 At this point, the application no longer needs to know where the Client ID came from. Whether the value originates from User Secrets during development or another configuration source in the future, the page model simply reads it from ASP.NET Core's configuration system.
 
-In the next section, we'll use this value to initialise the PayPal JavaScript SDK and render the checkout buttons on the basket page.
+With the Client ID available, the PayPal JavaScript SDK can be loaded and the checkout buttons displayed on the shopping basket page. The implementation is covered in [Adding a Pay with PayPal Button to an ASP.NET Core Shopping Basket](/blog/adding-pay-with-paypal-button-to-aspnet-core-shopping-basket), including creating and capturing payments and processing completed orders.
+
+Once this checkout functionality is in place, the next step will to be to test the payment process using PayPal's sandbox environment.
 
 ---
 
-## 5 Loading the PayPal SDK
+## 5 Testing a Sandbox Transaction
 
-With the Client ID available, we can now use it to load the PayPal JavaScript SDK.
-
-In the storefront application, the SDK is loaded dynamically using the Client ID retrieved from configuration:
-
-```csharp
-@{
-  var url =
-    "https://www.sandbox.paypal.com/sdk/js?client-id=" +
-    Model.PayPalClientId;
-}
-```
-
-The resulting value is then used to load the PayPal SDK and the application's own checkout code:
-
-```html
-  <div id="paypal-button-container" class="mt-3 text-end"></div>
-
-  <script src="@url"></script>
-  <script src="~/js/paypal.js"></script>
-```
-
-The `paypal-button-container` element provides a location in the page where PayPal can render its checkout buttons.
-
-You'll see this same identifier referenced later in `paypal.js`:
-
-```javascript
-.render(
-  '#paypal-button-container'
-);
-```
-
-When the PayPal SDK executes this code, it locates the element with the matching ID and inserts the checkout buttons into that part of the page.
-
----
-
-## 6 Creating and Capturing Payments
-
-With the PayPal SDK loaded, the next step is configuring the checkout buttons themselves.
-
-In the storefront application, this logic lives inside `paypal.js`:
-
-```javascript
-paypal.Buttons({
-  createOrder: function (data, actions) {
-    const totalElement =
-      document.getElementById
-        ('basket-total');
-
-    const total =
-      totalElement
-        ? totalElement.dataset.total
-        : "0.00";
-
-    return actions.order
-      .create({
-        purchase_units: [{
-          amount: {
-            value: total
-          }
-        }]
-      });
-  },
-
-  onApprove: function (data, actions) {
-    return actions.order
-      .capture()
-      .then(function (details) {
-        window.location.href =
-          '/Confirmation';
-      });
-  }
-})
-  .render(
-    '#paypal-button-container'
-  );
-```
-
-Although the code may look intimidating at first glance, there are really only two important callbacks: `createOrder()` and `onApprove()`.
-
-### 6.1 Creating the Order
-
-```javascript
-  createOrder: function (data, actions) {
-    const totalElement =
-      document.getElementById
-        ('basket-total');
-
-    const total =
-      totalElement
-        ? totalElement.dataset.total
-        : "0.00";
-
-    return actions.order
-      .create({
-        purchase_units: [{
-          amount: {
-            value: total
-          }
-        }]
-      });
-  }
-```
-
-The `createOrder()` callback retrieves the basket total from the page and creates a PayPal order for that amount.
-
-The call to `create()` is provided by PayPal's JavaScript SDK and is responsible for creating the order before the customer sees the checkout experience.
-
-`purchase_units` is a PayPal SDK concept that describes the items being purchased. In my book's storefront application, the entire basket is treated as a single purchase unit whose value is equal to the basket total.
-
-### 6.2 Capturing the Payment
-
-```javascript
-onApprove: function (data, actions) {
-  return actions.order
-    .capture()
-    .then(function () {
-
-      window.location.href =
-        '/Confirmation';
-    });
-}
-```
-
-The `onApprove()` callback executes after the customer authorises the payment.
-
-The call to `capture()` is provided by PayPal's JavaScript SDK. It finalises the transaction and instructs PayPal to complete the payment using the order that was previously created by `createOrder()`.
-
-For simplicity, the example above redirects directly to a confirmation page after the payment has been captured.
-
-In a real world application, this is typically the point at which the application would create an order record, persist transaction details and perform any additional fulfilment processing.
-
-## 7 Testing a Sandbox Transaction
-
-At this point, all of the pieces are in place. We've created a sandbox application, configured a Client ID, loaded the PayPal SDK and implemented the JavaScript required to create and capture payments.
-
-The next step is to verify that everything is working correctly by completing a test transaction.
+With the sandbox application configured and the PayPal checkout functionality implemented, the complete payment process can now be tested using a sandbox buyer account.
 
 If your configuration is correct, navigating to the basket page should display a PayPal checkout button beneath the basket contents. If the button doesn't appear, double-check the Client ID, browser console and JavaScript configuration before continuing.
 
@@ -331,11 +198,11 @@ At this point, you've verified the complete end to end payment flow without proc
 
 ---
 
-## 8 Common Sandbox Pitfalls
+## 6 Common Sandbox Pitfalls
 
 While the PayPal Sandbox is invaluable for testing, it isn't always predictable. During development, I encountered a few issues that are worth being aware of before you spend too much time debugging your own integration.
 
-### 8.1 Session Conflicts
+### 6.1 Session Conflicts
 
 One of the most confusing problems occurs when PayPal reuses an existing login session.
 
@@ -343,19 +210,19 @@ For example, if you're already logged into a sandbox seller account and then att
 
 To avoid this, try to keep buyer and seller activities separate. Using different browsers can help, as can private browsing windows.
 
-### 8.2 Use Incognito or Private Browsing
+### 6.2 Use Incognito or Private Browsing
 
 If PayPal starts behaving unexpectedly during testing, open a new incognito/private browsing session and try again.
 
 The Sandbox environment relies heavily on cookies and existing sessions, which can sometimes cause login confusion and account crossover issues.
 
-### 8.3 Avoid Multiple PayPal Tabs
+### 6.3 Avoid Multiple PayPal Tabs
 
 Where possible, avoid having multiple PayPal-related tabs open simultaneously.
 
 PayPal shares authentication information across tabs, which can sometimes result in the wrong sandbox account being used during checkout.
 
-### 8.4 Regional and Sandbox Variations
+### 6.4 Regional and Sandbox Variations
 
 The PayPal experience can vary slightly depending on your region and the type of sandbox account being used.
 
@@ -367,7 +234,7 @@ For example:
 
 As long as you can complete the payment successfully and return to your application's confirmation page, these differences are usually not a cause for concern.
 
-### 8.5 When in Doubt, Create Fresh Test Resources
+### 6.5 When in Doubt, Create Fresh Test Resources
 
 If you're convinced your code is correct but the Sandbox still behaves unexpectedly, creating a new sandbox buyer account or even a new sandbox application can often resolve difficult-to-diagnose testing issues.
 
