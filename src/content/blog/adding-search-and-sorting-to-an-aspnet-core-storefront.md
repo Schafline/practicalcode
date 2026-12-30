@@ -1,6 +1,6 @@
 ---
-title: "Upgrading an ASP.NET Core Storefront with Search and Sorting"
-description: "Add product search and sorting to an ASP.NET Core Razor Pages storefront using a dedicated catalogue service, search request models and a responsive catalogue interface."
+title: "Searching and Sorting Search Results in ASP.NET Core Razor Pages"
+description: "Learn how to implement search functionality and sort search results in ASP.NET Core Razor Pages using a dedicated catalogue service and Entity Framework Core."
 pubDate: "Dec 08 2026"
 heroImage: "../../assets/upgrading-an-aspnet-core-storefront-with-search-and-sorting.jpg"
 ---
