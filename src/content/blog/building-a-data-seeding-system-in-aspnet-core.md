@@ -1,6 +1,6 @@
 ---
-title: "Building a Data Seeding System in ASP.NET Core"
-description: "Creating a reusable JSON-based data seeding system for ASP.NET Core applications."
+title: "Data Seeding in ASP.NET Core Using JSON Files"
+description: "Learn how a reusable data seeding system was implemented in ASP.NET Core using JSON files and Entity Framework Core."
 pubDate: "Nov 24 2026"
 heroImage: "../../assets/aspnet-core-data-seeding.jpg"
 ---
