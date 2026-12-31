@@ -1,6 +1,6 @@
 ---
-title: "Using AI to Generate Realistic Sample Data for an ASP.NET Core Storefront"
-description: "How I used AI to generate a realistic vintage clothing catalogue, and the lessons learned when turning generated data into something suitable for a real storefront."
+title: "Generating Realistic AI Test Data for an ASP.NET Core Storefront"
+description: "How AI was used to generate realistic test data for an ASP.NET Core storefront, including structuring catalogue records and preparing them for database seeding."
 pubDate: "Nov 17 2026"
 heroImage: "../../assets/ai-generated-storefront-data.jpg"
 ---
